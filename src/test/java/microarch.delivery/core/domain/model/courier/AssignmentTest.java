@@ -6,6 +6,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 
+import java.lang.reflect.Modifier;
 import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -20,6 +21,13 @@ class AssignmentTest {
     @Test
     void derivedFromBaseEntity() {
         assertThat(Assignment.class.getSuperclass().getSimpleName()).isEqualTo("BaseEntity");
+    }
+
+    @Test
+    void completionShouldOnlyBeAvailableInsideCourierAggregate() throws NoSuchMethodException {
+        var completeMethod = Assignment.class.getDeclaredMethod("complete", Location.class);
+
+        assertThat(Modifier.isPublic(completeMethod.getModifiers())).isFalse();
     }
 
     @Test
