@@ -106,6 +106,18 @@ class CourierTest {
     }
 
     @Test
+    void shouldNotReportSameOrderAsAvailableTwice() {
+        var courier = Courier.mustCreate("Alex", COURIER_LOCATION);
+        var order = order(5, COURIER_LOCATION);
+        courier.takeOrder(order);
+
+        var result = courier.canTakeOrder(order);
+
+        assertThat(result.isSuccess()).isTrue();
+        assertThat(result.getValue()).isFalse();
+    }
+
+    @Test
     void shouldRejectNullOrderWhenCheckingCapacity() {
         var courier = Courier.mustCreate("Alex", COURIER_LOCATION);
 

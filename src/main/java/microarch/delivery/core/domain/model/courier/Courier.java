@@ -26,6 +26,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import java.util.UUID;
+import java.util.stream.Stream;
 
 @Entity
 @Table(name = "couriers")
@@ -77,22 +78,15 @@ public final class Courier extends Aggregate<UUID> {
     public Result<Boolean, Error> canTakeOrder(Order order) {
         Objects.requireNonNull(order, "order");
 
-        var occupiedVolume = assignments.stream()
-                .filter(assignment -> assignment.getStatus() == AssignmentStatus.ASSIGNED)
-                .mapToLong(assignment -> assignment.getVolume().getValue()).sum();
-        var totalVolume = occupiedVolume + order.getVolume().getValue();
-
-        return Result.success(totalVolume <= maxVolume.getValue());
+        return Result.success(validateTakeOrder(order) == null);
     }
 
     public UnitResult<Error> takeOrder(Order order) {
         Objects.requireNonNull(order, "order");
 
-        if (findAssignment(order.getId()) != null)
-            return UnitResult.failure(Errors.orderAlreadyTaken());
-
-        if (!canTakeOrder(order).getValue())
-            return UnitResult.failure(Errors.notEnoughCapacity());
+        var error = validateTakeOrder(order);
+        if (error != null)
+            return UnitResult.failure(error);
 
         var assignmentResult = Assignment.create(order.getId(), order.getVolume(), order.getLocation());
         if (assignmentResult.isFailure())
@@ -125,6 +119,20 @@ public final class Courier extends Aggregate<UUID> {
     private Assignment findAssignment(UUID orderId) {
         return assignments.stream().filter(assignment -> assignment.getOrderId().equals(orderId)).findFirst()
                 .orElse(null);
+    }
+
+    private Error validateTakeOrder(Order order) {
+        if (findAssignment(order.getId()) != null)
+            return Errors.orderAlreadyTaken();
+
+        var volumes = Stream
+                .concat(assignments.stream().filter(assignment -> assignment.getStatus() == AssignmentStatus.ASSIGNED)
+                        .map(Assignment::getVolume), Stream.of(order.getVolume()))
+                .toList();
+        if (!maxVolume.canFit(volumes))
+            return Errors.notEnoughCapacity();
+
+        return null;
     }
 
     public static final class Errors {

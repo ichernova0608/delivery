@@ -12,6 +12,7 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 
 import java.util.List;
+import java.util.Objects;
 
 @Embeddable
 @Getter
@@ -33,6 +34,20 @@ public final class Volume extends ValueObject<Volume> {
 
     public static Volume mustCreate(int value) {
         return create(value).getValueOrThrow();
+    }
+
+    public boolean canFit(Iterable<Volume> volumes) {
+        Objects.requireNonNull(volumes, "volumes");
+
+        long total = 0;
+        for (var volume : volumes) {
+            Objects.requireNonNull(volume, "volume");
+            total += volume.value;
+            if (total > value)
+                return false;
+        }
+
+        return true;
     }
 
     @Override
