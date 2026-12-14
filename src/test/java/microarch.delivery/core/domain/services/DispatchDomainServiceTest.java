@@ -139,7 +139,7 @@ class DispatchDomainServiceTest {
     }
 
     @Test
-    void shouldPropagateErrorWhenWinnerHasAlreadyTakenOrder() {
+    void shouldNotDispatchWhenCourierHasAlreadyTakenOrder() {
         var order = order(5, 5, 5);
         var courier = courier("Alex", 5, 5);
         courier.takeOrder(order);
@@ -147,7 +147,7 @@ class DispatchDomainServiceTest {
         var result = service.dispatch(order, List.of(courier));
 
         assertThat(result.isFailure()).isTrue();
-        assertThat(result.getError()).isEqualTo(Courier.Errors.orderAlreadyTaken());
+        assertThat(result.getError()).isEqualTo(DispatchDomainServiceImpl.Errors.noAvailableCouriers());
         assertThat(order.getStatus()).isEqualTo(OrderStatus.CREATED);
         assertThat(courier.getAssignments()).hasSize(1);
     }
