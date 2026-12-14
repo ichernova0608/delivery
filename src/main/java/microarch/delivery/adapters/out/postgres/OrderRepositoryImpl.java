@@ -41,4 +41,9 @@ public class OrderRepositoryImpl implements OrderRepository {
     public List<Order> findAllAssigned() {
         return jpaRepository.findAllByStatus(OrderStatus.ASSIGNED);
     }
+
+    @Override
+    public List<Order> findAllNotCompleted() {
+        return jpaRepository.findAllByStatusIn(List.of(OrderStatus.CREATED, OrderStatus.ASSIGNED));
+    }
 }

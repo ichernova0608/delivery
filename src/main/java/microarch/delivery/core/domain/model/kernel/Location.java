@@ -13,6 +13,7 @@ import lombok.NoArgsConstructor;
 
 import java.util.List;
 import java.util.Objects;
+import java.util.concurrent.ThreadLocalRandom;
 
 @Embeddable
 @Getter
@@ -39,6 +40,11 @@ public final class Location extends ValueObject<Location> {
 
     public static Location mustCreate(int x, int y) {
         return create(x, y).getValueOrThrow();
+    }
+
+    public static Location createRandom() {
+        var random = ThreadLocalRandom.current();
+        return mustCreate(random.nextInt(MIN_VALUE, MAX_VALUE + 1), random.nextInt(MIN_VALUE, MAX_VALUE + 1));
     }
 
     @Override

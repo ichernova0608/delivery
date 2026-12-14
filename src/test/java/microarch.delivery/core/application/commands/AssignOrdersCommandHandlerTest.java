@@ -1,4 +1,4 @@
-package microarch.delivery.core.application.assignorders;
+package microarch.delivery.core.application.commands;
 
 import libs.errs.Result;
 import microarch.delivery.core.domain.model.courier.Courier;
@@ -42,7 +42,7 @@ class AssignOrdersCommandHandlerTest {
             return result;
         });
 
-        var result = handler.handle();
+        var result = handler.handle(new AssignOrdersCommand());
 
         assertThat(result.isSuccess()).isTrue();
         assertThat(order.getStatus()).isEqualTo(OrderStatus.ASSIGNED);
@@ -55,7 +55,7 @@ class AssignOrdersCommandHandlerTest {
     void shouldDoNothingWhenThereAreNoCreatedOrders() {
         when(orderRepository.findAnyCreated()).thenReturn(Optional.empty());
 
-        var result = handler.handle();
+        var result = handler.handle(new AssignOrdersCommand());
 
         assertThat(result.isSuccess()).isTrue();
         verifyNoInteractions(courierRepository, dispatchDomainService);
@@ -71,7 +71,7 @@ class AssignOrdersCommandHandlerTest {
         when(courierRepository.findAll()).thenReturn(couriers);
         when(dispatchDomainService.dispatch(order, couriers)).thenReturn(Result.failure(error));
 
-        var result = handler.handle();
+        var result = handler.handle(new AssignOrdersCommand());
 
         assertThat(result.isFailure()).isTrue();
         assertThat(result.getError()).isEqualTo(error);
@@ -81,7 +81,7 @@ class AssignOrdersCommandHandlerTest {
 
     @Test
     void shouldDefineTransactionBoundary() throws NoSuchMethodException {
-        var handleMethod = AssignOrdersCommandHandlerImpl.class.getMethod("handle");
+        var handleMethod = AssignOrdersCommandHandlerImpl.class.getMethod("handle", AssignOrdersCommand.class);
 
         assertThat(handleMethod.isAnnotationPresent(Transactional.class)).isTrue();
     }

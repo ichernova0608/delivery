@@ -9,6 +9,14 @@ import static org.assertj.core.api.Assertions.assertThat;
 class LocationTest {
 
     @Test
+    void shouldCreateRandomLocationWithinAllowedRange() {
+        var location = Location.createRandom();
+
+        assertThat(location.getX()).isBetween(1, 10);
+        assertThat(location.getY()).isBetween(1, 10);
+    }
+
+    @Test
     void derivedFromValueObject() {
         assertThat(Location.class.getSuperclass().getSimpleName()).isEqualTo("ValueObject");
     }

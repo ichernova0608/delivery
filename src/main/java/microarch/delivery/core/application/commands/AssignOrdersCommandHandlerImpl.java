@@ -1,4 +1,4 @@
-package microarch.delivery.core.application.assignorders;
+package microarch.delivery.core.application.commands;
 
 import libs.errs.Error;
 import libs.errs.UnitResult;
@@ -7,6 +7,8 @@ import microarch.delivery.core.ports.CourierRepository;
 import microarch.delivery.core.ports.OrderRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+
+import java.util.Objects;
 
 @Service
 public class AssignOrdersCommandHandlerImpl implements AssignOrdersCommandHandler {
@@ -23,7 +25,9 @@ public class AssignOrdersCommandHandlerImpl implements AssignOrdersCommandHandle
 
     @Override
     @Transactional
-    public UnitResult<Error> handle() {
+    public UnitResult<Error> handle(AssignOrdersCommand command) {
+        Objects.requireNonNull(command, "command");
+
         var order = orderRepository.findAnyCreated();
         if (order.isEmpty())
             return UnitResult.success();
