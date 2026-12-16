@@ -14,6 +14,14 @@ public final class GeneralErrors {
         return Error.of("record.not.found", String.format("Record not found. Name: %s, id: %s", name, id));
     }
 
+    public static <T> Error alreadyExists(String name, T id) {
+        if (isNullOrEmpty(name)) {
+            throw new IllegalArgumentException("Name must not be null or empty");
+        }
+
+        return Error.of("record.already.exists", String.format("Record already exists. Name: %s, id: %s", name, id));
+    }
+
     public static <T> Error valueIsInvalid(String name, T value) {
         if (isNullOrEmpty(name)) {
             throw new IllegalArgumentException("Name must not be null or empty");

@@ -1,6 +1,7 @@
 package microarch.delivery.core.application.commands;
 
 import libs.errs.Error;
+import libs.errs.GeneralErrors;
 import libs.errs.UnitResult;
 import microarch.delivery.core.domain.model.kernel.Location;
 import microarch.delivery.core.domain.model.order.Order;
@@ -22,6 +23,9 @@ public class CreateOrderCommandHandlerImpl implements CreateOrderCommandHandler 
     @Transactional
     public UnitResult<Error> handle(CreateOrderCommand command) {
         Objects.requireNonNull(command, "command");
+
+        if (orderRepository.findById(command.getOrderId()).isPresent())
+            return UnitResult.failure(GeneralErrors.alreadyExists("order", command.getOrderId()));
 
         var orderResult = Order.create(command.getOrderId(), Location.createRandom(), command.getVolume());
         if (orderResult.isFailure())
