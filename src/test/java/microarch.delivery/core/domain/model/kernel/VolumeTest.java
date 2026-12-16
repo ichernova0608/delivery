@@ -2,7 +2,10 @@ package microarch.delivery.core.domain.model.kernel;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
+
+import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -46,5 +49,15 @@ class VolumeTest {
         var second = Volume.mustCreate(6);
 
         assertThat(first).isNotEqualTo(second);
+    }
+
+    @ParameterizedTest
+    @CsvSource({ "15, 5, true", "15, 6, false" })
+    void shouldCheckWhetherVolumesFitCapacity(int first, int second, boolean expected) {
+        var capacity = Volume.mustCreate(20);
+
+        var result = capacity.canFit(List.of(Volume.mustCreate(first), Volume.mustCreate(second)));
+
+        assertThat(result).isEqualTo(expected);
     }
 }

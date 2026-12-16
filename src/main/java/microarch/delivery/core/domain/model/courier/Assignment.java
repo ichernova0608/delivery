@@ -63,7 +63,7 @@ public final class Assignment extends BaseEntity<UUID> {
         return create(orderId, volume, location).getValueOrThrow();
     }
 
-    public UnitResult<Error> complete(Location courierLocation) {
+    UnitResult<Error> complete(Location courierLocation) {
         Objects.requireNonNull(courierLocation, "courierLocation");
 
         if (status == AssignmentStatus.COMPLETED)
