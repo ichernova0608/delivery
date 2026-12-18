@@ -4,7 +4,8 @@ import libs.errs.UnitResult;
 import microarch.delivery.core.application.commands.AssignOrdersCommand;
 import microarch.delivery.core.application.commands.AssignOrdersCommandHandler;
 import org.junit.jupiter.api.Test;
-import org.springframework.scheduling.annotation.Scheduled;
+import org.quartz.DisallowConcurrentExecution;
+import org.quartz.SimpleTrigger;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
@@ -20,16 +21,21 @@ class AssignOrdersJobTest {
     void shouldRunAssignOrdersUseCase() {
         when(handler.handle(any())).thenReturn(UnitResult.success());
 
-        job.run();
+        job.execute(null);
 
         verify(handler).handle(any(AssignOrdersCommand.class));
     }
 
     @Test
-    void shouldRunEverySecond() throws NoSuchMethodException {
-        var scheduled = AssignOrdersJob.class.getMethod("run").getAnnotation(Scheduled.class);
+    void shouldConfigureJobToRunEverySecond() {
+        var config = new QuartzConfig();
+        var jobDetail = config.assignOrdersJobDetail();
+        var trigger = (SimpleTrigger) config.assignOrdersTrigger(jobDetail);
 
-        assertThat(scheduled).isNotNull();
-        assertThat(scheduled.fixedDelay()).isEqualTo(1000);
+        assertThat(jobDetail.getJobClass()).isEqualTo(AssignOrdersJob.class);
+        assertThat(trigger.getJobKey()).isEqualTo(jobDetail.getKey());
+        assertThat(trigger.getRepeatInterval()).isEqualTo(1000);
+        assertThat(trigger.getRepeatCount()).isEqualTo(SimpleTrigger.REPEAT_INDEFINITELY);
+        assertThat(AssignOrdersJob.class).hasAnnotation(DisallowConcurrentExecution.class);
     }
 }
