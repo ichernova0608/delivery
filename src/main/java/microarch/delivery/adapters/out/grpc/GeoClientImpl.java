@@ -12,9 +12,11 @@ import microarch.delivery.core.ports.GeoClient;
 import org.springframework.stereotype.Service;
 
 import java.util.Objects;
+import java.util.concurrent.TimeUnit;
 
 @Service
 public class GeoClientImpl implements GeoClient {
+    private static final long REQUEST_TIMEOUT_SECONDS = 3;
     private final ManagedChannel channel;
     private final GeoGrpc.GeoBlockingStub stub;
 
@@ -30,7 +32,7 @@ public class GeoClientImpl implements GeoClient {
         Objects.requireNonNull(address, "address");
 
         var request = GeoProto.GetGeolocationRequest.newBuilder().setStreet(address.getStreet()).build();
-        var response = stub.getGeolocation(request);
+        var response = stub.withDeadlineAfter(REQUEST_TIMEOUT_SECONDS, TimeUnit.SECONDS).getGeolocation(request);
 
         return Location.create(response.getLocation().getX(), response.getLocation().getY()).getValueOrThrow();
     }
