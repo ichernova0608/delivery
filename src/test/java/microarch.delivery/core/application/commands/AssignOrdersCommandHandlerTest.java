@@ -1,5 +1,6 @@
 package microarch.delivery.core.application.commands;
 
+import libs.ddd.DomainEventPublisher;
 import libs.errs.Result;
 import microarch.delivery.core.domain.model.courier.Courier;
 import microarch.delivery.core.domain.model.kernel.Location;
@@ -28,8 +29,9 @@ class AssignOrdersCommandHandlerTest {
     private final OrderRepository orderRepository = mock(OrderRepository.class);
     private final CourierRepository courierRepository = mock(CourierRepository.class);
     private final DispatchDomainService dispatchDomainService = mock(DispatchDomainService.class);
+    private final DomainEventPublisher publisher = mock(DomainEventPublisher.class);
     private final AssignOrdersCommandHandlerImpl handler = new AssignOrdersCommandHandlerImpl(orderRepository,
-            courierRepository, dispatchDomainService);
+            courierRepository, dispatchDomainService, publisher);
 
     @Test
     void shouldAssignOrderAndSaveBothAggregates() {
@@ -49,6 +51,7 @@ class AssignOrdersCommandHandlerTest {
         assertThat(courier.getAssignments()).hasSize(1);
         verify(orderRepository).update(order);
         verify(courierRepository).update(courier);
+        verify(publisher).publish(List.of(order));
     }
 
     @Test
@@ -58,7 +61,7 @@ class AssignOrdersCommandHandlerTest {
         var result = handler.handle(new AssignOrdersCommand());
 
         assertThat(result.isSuccess()).isTrue();
-        verifyNoInteractions(courierRepository, dispatchDomainService);
+        verifyNoInteractions(courierRepository, dispatchDomainService, publisher);
         verify(orderRepository, never()).update(org.mockito.ArgumentMatchers.any());
     }
 
@@ -75,6 +78,7 @@ class AssignOrdersCommandHandlerTest {
 
         assertThat(result.isFailure()).isTrue();
         assertThat(result.getError()).isEqualTo(error);
+        verifyNoInteractions(publisher);
         verify(orderRepository, never()).update(org.mockito.ArgumentMatchers.any());
         verify(courierRepository, never()).update(org.mockito.ArgumentMatchers.any());
     }

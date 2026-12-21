@@ -3,6 +3,8 @@ package microarch.delivery.core.domain.model.order;
 import libs.errs.GeneralErrors;
 import microarch.delivery.core.domain.model.kernel.Location;
 import microarch.delivery.core.domain.model.kernel.Volume;
+import microarch.delivery.core.domain.model.order.events.OrderAssignedDomainEvent;
+import microarch.delivery.core.domain.model.order.events.OrderCompletedDomainEvent;
 import org.junit.jupiter.api.Test;
 
 import java.util.UUID;
@@ -138,5 +140,21 @@ class OrderTest {
         order.assign();
         order.complete();
         return order;
+    }
+
+    @Test
+    void shouldRaiseEventsOnlyForSuccessfulTransitions() {
+        var order = Order.mustCreate(ORDER_ID, LOCATION, VOLUME);
+        order.complete();
+        assertThat(order.getDomainEvents()).isEmpty();
+        order.assign();
+        order.assign();
+        order.complete();
+        order.complete();
+        assertThat(order.getDomainEvents()).satisfiesExactly(
+                e -> assertThat(e).isInstanceOfSatisfying(OrderAssignedDomainEvent.class,
+                        assigned -> assertThat(assigned.getOrderId()).isEqualTo(ORDER_ID)),
+                e -> assertThat(e).isInstanceOfSatisfying(OrderCompletedDomainEvent.class,
+                        completed -> assertThat(completed.getOrderId()).isEqualTo(ORDER_ID)));
     }
 }
